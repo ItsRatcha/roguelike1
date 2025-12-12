@@ -4,6 +4,7 @@ import encodings.aliases
 from engine import Engine
 from input_handlers import EventHandler
 from entity import Entity
+from game_map import GameMap
 
 encodings.aliases.aliases["874"] = "cp874"
 
@@ -12,6 +13,8 @@ def main() -> None:
     screen_width = 80
     screen_height = 60
     
+    map_width = 80
+    map_height = 55
     
     tileset = tcod.tileset.load_tilesheet(
         "assets/image.png", 32, 8, tcod.tileset.CHARMAP_TCOD
@@ -21,7 +24,8 @@ def main() -> None:
     npc = Entity(screen_width//2-5, screen_height//2-5,"@", (0,255,0))
     entities = {npc,player}
     
-    engine = Engine(entities=entities,event_handler=EventHandler(),player=player)
+    game_map = GameMap(map_width, map_height)
+    engine = Engine(entities=entities,event_handler=EventHandler(),player=player, game_map=game_map)
     
     event_handler = EventHandler()
     
