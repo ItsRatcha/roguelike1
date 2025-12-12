@@ -1,15 +1,24 @@
 import tcod
 import encodings.aliases
 
+from actions import EscapeAction, MovementAction
+from input_handlers import EventHandler
+
 encodings.aliases.aliases["874"] = "cp874"
 
 
 def main() -> None:
     screen_width = 80
     screen_height = 60
+    
+    player_x = int(screen_width//2)
+    player_y = int(screen_height//2)
+    
     tileset = tcod.tileset.load_tilesheet(
         "assets/image.png", 32, 8, tcod.tileset.CHARMAP_TCOD
     )
+    
+    event_handler = EventHandler()
     
     with tcod.context.new_terminal(
         screen_width,
@@ -19,15 +28,24 @@ def main() -> None:
         vsync=True,
     ) as context:
         
-        root_console = tcod.Console(screen_width, screen_height, order="F")
+        root_console = tcod.console.Console(screen_width, screen_height, order="F")
         while True:
-            root_console.print(x=1,y=1,string="@")
+            root_console.print(x=player_x,y=player_y,string="@")
             context.present(root_console)
             
             for event in tcod.event.wait():
-                if event.type == "QUIT":
-                    raise SystemExit()
-
+                action = event_handler.dispatch(event)
+                
+                if action is None:
+                    continue
+                if isinstance(action, MovementAction):
+                    player_x += action.dx
+                    player_y += action.dy
+                    
+                elif isinstance(action,EscapeAction):
+                    raise SystemExit
+                
+            root_console.clear()
 
 
 
